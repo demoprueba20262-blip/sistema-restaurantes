@@ -5,26 +5,8 @@
   position: relative;
   isolation: isolate;
   color: var(--ink);
-  background: #101914;
-}
-.login-background-video,
-.login-video-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.login-background-video {
-  z-index: 0;
-  object-fit: cover;
-  object-position: center;
-  filter: blur(3px) brightness(.5) saturate(.85);
-  transform: scale(1.035);
-}
-.login-video-overlay {
-  z-index: 1;
-  background: linear-gradient(145deg, rgba(7, 22, 14, .3), rgba(7, 20, 13, .52));
+  background: radial-gradient(ellipse at 18% 20%, rgba(84, 183, 126, .28), transparent 42%),
+    linear-gradient(145deg, #14251b, #101914 70%);
 }
 .login-shell {
   position: relative;
@@ -231,7 +213,4 @@
 }
 :root[data-theme="dark"] .login-page .brand-mark {
   color: #092316;
-}
-@media (prefers-reduced-motion: reduce) {
-  .login-background-video { display: none; }
 }

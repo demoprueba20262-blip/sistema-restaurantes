@@ -8,32 +8,32 @@
     document.getElementById("modal-root").innerHTML =
       '<div class="modal-backdrop" id="product-backdrop"><form class="modal" id="product-form"' +
       (editing ? ' data-id="' + app.esc(product.id) + '"' : "") + '>' +
-      '<div class="modal-head"><h2>' + (editing ? "Editar producto" : "Nuevo producto") + '</h2><button type="button" class="close-button" data-action="close-modal" aria-label="Cerrar">×</button></div>' +
-      '<div class="form-grid"><div class="field wide"><label for="prod-name">Nombre del producto *</label><input id="prod-name" name="name" required maxlength="80" placeholder="Ej. Leche entera 1 L" value="' +
+      '<div class="modal-head"><h2>' + (editing ? "Editar plato o bebida" : "Nuevo plato o bebida") + '</h2><button type="button" class="close-button" data-action="close-modal" aria-label="Cerrar">×</button></div>' +
+      '<div class="form-grid"><div class="field wide"><label for="prod-name">Nombre del plato o bebida *</label><input id="prod-name" name="name" required maxlength="80" placeholder="Ej. Arepa reina pepiada" value="' +
       app.esc(product ? product.name : "") + '"></div>' +
-      '<div class="field"><label for="prod-barcode">Código de barras</label><input id="prod-barcode" name="barcode" maxlength="40" placeholder="Escanea o escribe" value="' +
+      '<div class="field"><label for="prod-barcode">Código de referencia (opcional)</label><input id="prod-barcode" name="barcode" maxlength="40" placeholder="Ej. MENU-001" value="' +
       app.esc(product ? product.barcode : "") + '"></div>' +
-      '<div class="field"><label for="prod-category">Categoría</label><input id="prod-category" name="category" maxlength="40" placeholder="Abarrotes" value="' +
+      '<div class="field"><label for="prod-category">Categoría</label><input id="prod-category" name="category" maxlength="40" placeholder="Platos principales" value="' +
       app.esc(product ? product.category : "") + '"></div>' +
-      '<div class="field"><label for="prod-supplier">Proveedor</label><input id="prod-supplier" name="supplier" maxlength="80" placeholder="Ej. Distribuidora Central" value="' +
+      '<div class="field"><label for="prod-supplier">Proveedor</label><input id="prod-supplier" name="supplier" maxlength="80" placeholder="Proveedor de insumos" value="' +
       app.esc(product ? product.supplier || "" : "") + '"></div>' +
-      '<div class="field"><label for="prod-container">N.º de contenedor</label><input id="prod-container" name="container" maxlength="40" placeholder="Ej. T345" value="' +
+      '<div class="field"><label for="prod-container">Código interno (opcional)</label><input id="prod-container" name="container" maxlength="40" placeholder="Ej. PL-001" value="' +
       app.esc(product ? product.container || "" : "") + '"></div>' +
-      '<div class="field"><label for="prod-unit">Unidad</label><input id="prod-unit" name="unit" maxlength="30" placeholder="Unidad, caja, kg..." value="' +
-      app.esc(product ? product.unit || "Unidad" : "Unidad") + '"></div>' +
-      '<div class="currency-input-group" data-currency-group><div class="field"><label for="prod-cost-bs">Costo de compra (Bs.S) *</label><input id="prod-cost-bs" name="cost" data-currency-kind="bs" required type="number" min="0" step="0.01" value="' +
+      '<div class="field"><label for="prod-unit">Unidad</label><input id="prod-unit" name="unit" maxlength="30" placeholder="Porción, vaso, unidad..." value="' +
+      app.esc(product ? product.unit || "Porción" : "Porción") + '"></div>' +
+      '<div class="currency-input-group" data-currency-group><div class="field"><label for="prod-cost-bs">Costo por unidad (Bs.S) *</label><input id="prod-cost-bs" name="cost" data-currency-kind="bs" required type="number" min="0" step="0.01" value="' +
       app.formatBsInput(product ? product.cost : 0) + '"></div><div class="field"><label for="prod-cost-usd">Equivalente (USD)</label><input id="prod-cost-usd" data-currency-kind="usd" type="number" min="0" step="0.01" value="' +
       app.formatUsdInput(product ? product.cost : 0) + '"></div></div>' +
       '<div class="currency-input-group" data-currency-group><div class="field"><label for="prod-price-bs">Precio de venta (Bs.S) *</label><input id="prod-price-bs" name="price" data-currency-kind="bs" required type="number" min="0" step="0.01" value="' +
       app.formatBsInput(product ? product.price : 0) + '"></div><div class="field"><label for="prod-price-usd">Equivalente (USD)</label><input id="prod-price-usd" data-currency-kind="usd" type="number" min="0" step="0.01" value="' +
       app.formatUsdInput(product ? product.price : 0) + '"></div></div>' +
-      '<div class="field"><label for="prod-stock">Existencia</label><input id="prod-stock" name="stock" type="number" min="0" step="1" value="' +
+      '<div class="field"><label for="prod-stock">Unidades disponibles</label><input id="prod-stock" name="stock" type="number" min="0" step="1" value="' +
       (product ? product.stock : 0) + '"></div>' +
       '<div class="field"><label for="prod-min">Stock mínimo</label><input id="prod-min" name="min" type="number" min="0" step="1" value="' +
       (product ? product.min : 5) + '"></div>' +
       '<p class="currency-rate-note">Tasa oficial BCV: 1 USD = ' + app.exchangeRate() + ' Bs.</p></div>' +
       '<div class="modal-actions"><button type="button" class="button" data-action="close-modal">Cancelar</button>' +
-      '<button type="submit" class="button primary">' + (editing ? "Guardar cambios" : "Guardar producto") + '</button></div></form></div>';
+      '<button type="submit" class="button primary">' + (editing ? "Guardar cambios" : "Agregar a la carta") + '</button></div></form></div>';
     document.getElementById("prod-name").focus();
   };
 
@@ -42,9 +42,9 @@
     if (!product) return;
     document.getElementById("modal-root").innerHTML =
       '<div class="modal-backdrop"><form class="modal" id="stock-form" data-id="' + app.esc(id) + '">' +
-      '<div class="modal-head"><h2>Entrada de inventario</h2><button type="button" class="close-button" data-action="close-modal" aria-label="Cerrar">×</button></div>' +
+      '<div class="modal-head"><h2>Agregar existencias</h2><button type="button" class="close-button" data-action="close-modal" aria-label="Cerrar">×</button></div>' +
       '<p class="subtitle modal-description">' + app.esc(product.name) + ' · Existencia actual: ' + product.stock + '</p>' +
-      '<div class="field"><label for="stock-quantity">Cantidad recibida *</label><input id="stock-quantity" name="quantity" type="number" min="1" step="1" required placeholder="0"></div>' +
+      '<div class="field"><label for="stock-quantity">Cantidad agregada *</label><input id="stock-quantity" name="quantity" type="number" min="1" step="1" required placeholder="0"></div>' +
       '<div class="modal-actions"><button type="button" class="button" data-action="close-modal">Cancelar</button>' +
       '<button class="button primary" type="submit">Registrar entrada</button></div></form></div>';
     document.getElementById("stock-quantity").focus();
@@ -63,7 +63,7 @@
     if (barcode && app.state.products.some(function (product) {
       return product.id !== id && product.barcode === barcode;
     })) {
-      app.notify("Ya existe un producto con ese código de barras.");
+      app.notify("Ya existe un producto con ese código de referencia.");
       return;
     }
 
@@ -100,7 +100,7 @@
         p_barcode: updatedValues.barcode,
         p_name: updatedValues.name,
         p_category: updatedValues.category,
-        p_emoji: existingProduct ? existingProduct.emoji || "📦" : "📦",
+        p_emoji: existingProduct ? existingProduct.emoji || "🍽️" : "🍽️",
         p_cost: updatedValues.cost,
         p_price: updatedValues.price,
         p_stock: updatedValues.stock,
@@ -130,7 +130,7 @@
       }
       document.getElementById("modal-root").innerHTML = "";
       app.render();
-      if (!refreshFailed) app.notify(existingProduct ? "Cambios guardados correctamente." : "Producto agregado al inventario.");
+      if (!refreshFailed)       app.notify(existingProduct ? "Cambios guardados correctamente." : "Plato o bebida agregado a la carta.");
     } catch (error) {
       console.error("No se pudo guardar el producto en Supabase:", error);
       app.notify("No se pudo guardar el producto: " + (error.message || "Error de Supabase."));
@@ -167,7 +167,7 @@
           id: "pending-refresh-" + Date.now(),
           productId: id,
           productName: product.name,
-          type: "Entrada de mercancía",
+          type: "Existencias agregadas",
           quantity: quantity,
           date: new Date().toISOString()
         });
@@ -176,7 +176,7 @@
       }
       document.getElementById("modal-root").innerHTML = "";
       app.render();
-      if (!refreshFailed) app.notify("Entrada registrada: +" + quantity + " unidades.");
+      if (!refreshFailed) app.notify("Existencias actualizadas: +" + quantity + " unidades.");
     } catch (error) {
       console.error("No se pudo registrar la entrada en Supabase:", error);
       app.notify("No se pudo registrar la entrada: " + (error.message || "Error de Supabase."));
@@ -216,8 +216,8 @@
   };
 
   app.exportExcel = function () {
-    var rows = [["N.º", "Descripción", "Proveedor", "Categoría", "N.º de contenedor", "Unidad",
-      "Existencia", "Stock mínimo", "Costo (Bs.S)", "Costo (USD)", "Precio (Bs.S)", "Precio (USD)"]];
+    var rows = [["N.º", "Plato o bebida", "Proveedor", "Categoría", "Código interno", "Unidad",
+      "Existencia", "Mínimo", "Costo (Bs.S)", "Costo (USD)", "Precio (Bs.S)", "Precio (USD)"]];
     var products = app.state.products.filter(function (product) {
       return app.inventoryType(product) === "sale";
     });
@@ -249,7 +249,7 @@
     var link = document.createElement("a");
     var fileUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     link.href = fileUrl;
-    link.download = "inventario-mercado.csv";
+    link.download = "carta-e-inventario.csv";
     link.click();
     window.setTimeout(function () { URL.revokeObjectURL(fileUrl); }, 0);
   };
@@ -274,9 +274,9 @@
     }).join("") : '<tr><td colspan="6" class="empty">No hay productos en esta sección.</td></tr>';
     document.getElementById("modal-root").innerHTML =
       '<div class="modal-backdrop" id="inventory-selection-backdrop"><section class="modal inventory-modal">' +
-      '<div class="modal-head"><div><h2>Lista de selección de inventario</h2><p class="subtitle">Marca los artículos que necesitas incluir en la selección.</p></div>' +
+      '<div class="modal-head"><div><h2>Lista de reposición</h2><p class="subtitle">Marca los platos y bebidas que necesitas reponer.</p></div>' +
       '<button type="button" class="close-button" data-action="close-modal" aria-label="Cerrar">×</button></div>' +
-      '<div class="table-wrap inventory-modal-table"><table><thead><tr><th></th><th>Descripción</th><th>Contenedor</th><th>Ubicación</th><th>Unidad</th><th>Cant.</th></tr></thead><tbody>' +
+      '<div class="table-wrap inventory-modal-table"><table><thead><tr><th></th><th>Plato o bebida</th><th>Código interno</th><th>Ubicación</th><th>Unidad</th><th>Cant.</th></tr></thead><tbody>' +
       rows + '</tbody></table></div><div class="modal-actions"><span class="muted inventory-selection-count">' + selected +
       ' artículos seleccionados</span><button type="button" class="button" data-action="clear-inventory-selection">Limpiar</button>' +
       '<button type="button" class="button primary" data-action="export-selection"' + (selected ? "" : " disabled") +
@@ -304,11 +304,11 @@
     }).join("") : '<tr><td colspan="4" class="empty">No hay resultados para esa búsqueda.</td></tr>';
     document.getElementById("modal-root").innerHTML =
       '<div class="modal-backdrop" id="container-search-backdrop"><section class="modal inventory-modal">' +
-      '<div class="modal-head"><div><h2>Búsqueda de contenedores</h2><p class="subtitle">Busca por contenedor, ubicación o nombre del producto.</p></div>' +
+      '<div class="modal-head"><div><h2>Buscar productos</h2><p class="subtitle">Busca por código interno, ubicación o nombre.</p></div>' +
       '<button type="button" class="close-button" data-action="close-modal" aria-label="Cerrar">×</button></div>' +
-      '<input class="search container-search" id="container-search" placeholder="Buscar contenedor o producto..." value="' +
-      app.esc(app.containerSearchTerm || "") + '" aria-label="Buscar contenedor o producto">' +
-      '<div class="table-wrap inventory-modal-table"><table><thead><tr><th>N.º de contenedor</th><th>Ubicación</th><th>Descripción</th><th>Cantidad</th></tr></thead><tbody>' +
+      '<input class="search container-search" id="container-search" placeholder="Buscar por código o nombre..." value="' +
+      app.esc(app.containerSearchTerm || "") + '" aria-label="Buscar por código o nombre">' +
+      '<div class="table-wrap inventory-modal-table"><table><thead><tr><th>Código interno</th><th>Ubicación</th><th>Plato o bebida</th><th>Existencia</th></tr></thead><tbody>' +
       rows + '</tbody></table></div></section></div>';
     var search = document.getElementById("container-search");
     if (search) search.focus();
@@ -325,7 +325,7 @@
       return;
     }
 
-    var rows = [["Descripción", "N.º de contenedor", "Ubicación", "Unidad", "Cantidad"]];
+    var rows = [["Plato o bebida", "Código interno", "Ubicación", "Unidad", "Cantidad"]];
     selected.forEach(function (product) {
       rows.push([product.name, product.container || "", product.location || "",
         product.unit || "Unidad", product.stock]);
@@ -335,7 +335,7 @@
     }).join("\r\n");
     var link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    link.download = "seleccion-inventario.csv";
+    link.download = "lista-de-reposicion.csv";
     link.click();
     URL.revokeObjectURL(link.href);
   };

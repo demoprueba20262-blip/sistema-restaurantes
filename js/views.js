@@ -7,7 +7,9 @@
     var revenue = app.sumSales(sales);
     var profit = sales.reduce(function (sum, sale) { return sum + sale.profit; }, 0);
     var alerts = app.stockAlerts();
-    var sold = state.products.reduce(function (sum, product) { return sum + product.stock; }, 0);
+    var sold = state.products.reduce(function (sum, product) {
+      return sum + (app.inventoryType(product) === "sale" ? Number(product.stock) || 0 : 0);
+    }, 0);
     var chartDays = [];
 
     for (var i = 6; i >= 0; i--) {
@@ -32,8 +34,8 @@
     var alertRows = alerts.length ? alerts.slice(0, 5).map(function (product) {
       var stock = Math.max(0, Number(product.stock) || 0);
       var label = stock === 0 ? "Agotado" : "Existencia baja";
-      return '<div class="alert-row"><span class="product-thumb">' + app.esc(product.emoji || "📦") + '</span><div><div class="alert-name">' + app.esc(product.name) + '</div><div class="alert-category">' + app.esc(product.category) + '</div></div><span class="stock-pill' + (stock === 0 ? " out" : "") + '">' + label + ' · ' + stock + ' ' + (stock === 1 ? "unidad" : "unidades") + '</span></div>';
-    }).join("") : '<div class="empty">Todo en orden. No hay productos con existencia baja.</div>';
+      return '<div class="alert-row"><span class="product-thumb">' + app.esc(product.emoji || "🍽️") + '</span><div><div class="alert-name">' + app.esc(product.name) + '</div><div class="alert-category">' + app.esc(product.category) + '</div></div><span class="stock-pill' + (stock === 0 ? " out" : "") + '">' + label + ' · ' + stock + ' disponibles</span></div>';
+    }).join("") : '<div class="empty">Todo en orden. No hay platos o bebidas con existencias bajas.</div>';
 
     var recent = state.sales.filter(function (sale) { return !sale.voided; })
       .slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); }).slice(0, 5);
@@ -45,17 +47,17 @@
         app.moneyPair(sale.total) + '</td></tr>';
     }).join("") : '<tr><td colspan="5" class="empty">Todavía no hay ventas. Registra la primera desde el punto de venta.</td></tr>';
 
-    return app.pageHeading("Buenos días 👋", "Aquí tienes el resumen de tu tienda.", '<a class="button primary" href="punto-venta.html" data-page="pos">＋ Nueva venta</a>') +
+    return app.pageHeading("Buenos días 👋", "Aquí tienes el resumen de tu restaurante.", '<a class="button primary" href="punto-venta.html" data-page="pos">＋ Nueva venta</a>') +
       '<section class="stats">' +
         app.statCard("Ventas de hoy", app.moneyPair(revenue), sales.length + " transacciones", "↗", "", true) +
         app.statCard("Ganancia bruta", app.moneyPair(profit), "Según costo registrado al vender", "◈", "gold", true) +
-        app.statCard("Productos en catálogo", state.products.length, "Unidades en inventario: " + sold, "▤", "blue", false) +
+        app.statCard("Platos y bebidas", state.products.filter(function (product) { return app.inventoryType(product) === "sale"; }).length, "Unidades disponibles: " + sold, "▤", "blue", false) +
         app.statCard("Alertas de inventario", alerts.length, alerts.length ? "Requieren atención" : "Sin alertas pendientes", "⚑", "red", false) +
       '</section>' +
       '<section class="dashboard-grid"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Ventas de la semana</div><div class="panel-subtitle">Ingresos registrados en los últimos 7 días</div></div><span class="status">Últimos 7 días</span></div><div class="chart-wrap"><div class="chart-y"><span>' + app.esc(app.money(max)) + '</span><span>' + app.esc(app.money(max / 2)) + '</span><span>' + app.esc(app.money(0)) + '</span></div><div class="chart-bars">' + bars + '</div></div><div class="chart-legend"><span><i class="legend-dot dark"></i>Hoy</span><span><i class="legend-dot"></i>Días anteriores</span></div></div>' +
-      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Productos con existencia baja</div><div class="panel-subtitle">' + alerts.length + ' productos requieren atención</div></div></div><div class="alert-list">' + alertRows + '</div><div class="panel-footer"><a class="text-link" href="inventario.html" data-page="inventory">Ver inventario →</a></div></div></section>' +
-      '<section class="lower-grid"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Ventas recientes</div><div class="panel-subtitle">Últimas transacciones de la tienda</div></div><a class="text-link" href="reportes.html" data-page="reports">Ver reportes →</a></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Hora</th><th>Artículos</th><th>Pago</th><th>Total</th></tr></thead><tbody>' + recentRows + '</tbody></table></div></div>' +
-      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Acceso rápido</div><div class="panel-subtitle">Tareas frecuentes</div></div></div><div class="alert-list"><div class="alert-row"><span class="product-thumb">▣</span><div><div class="alert-name">Registrar una venta</div><div class="alert-category">Cobrar y emitir ticket</div></div><a class="text-link" href="punto-venta.html" data-page="pos">Abrir →</a></div><div class="alert-row"><span class="product-thumb">＋</span><div><div class="alert-name">Agregar producto</div><div class="alert-category">Ampliar el catálogo</div></div><button class="text-link" data-action="add-product">Agregar →</button></div></div></div></section>';
+      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Platos y bebidas por reponer</div><div class="panel-subtitle">' + alerts.length + ' productos requieren atención</div></div></div><div class="alert-list">' + alertRows + '</div><div class="panel-footer"><a class="text-link" href="inventario.html" data-page="inventory">Ver carta e inventario →</a></div></div></section>' +
+      '<section class="lower-grid"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Ventas recientes</div><div class="panel-subtitle">Últimas transacciones del restaurante</div></div><a class="text-link" href="reportes.html" data-page="reports">Ver reportes →</a></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Hora</th><th>Platos y bebidas</th><th>Pago</th><th>Total</th></tr></thead><tbody>' + recentRows + '</tbody></table></div></div>' +
+      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Acceso rápido</div><div class="panel-subtitle">Tareas frecuentes</div></div></div><div class="alert-list"><div class="alert-row"><span class="product-thumb">▣</span><div><div class="alert-name">Registrar una venta</div><div class="alert-category">Cobrar y emitir ticket</div></div><a class="text-link" href="punto-venta.html" data-page="pos">Abrir →</a></div><div class="alert-row"><span class="product-thumb">＋</span><div><div class="alert-name">Agregar plato o bebida</div><div class="alert-category">Actualizar la carta</div></div><button class="text-link" data-action="add-product">Agregar →</button></div></div></div></section>';
   };
 
   app.renderInventory = function () {
@@ -114,7 +116,7 @@
           : stockRisk.label + '; sin stock mínimo configurado') + '">' +
         '<span class="stock-risk-track" aria-hidden="true"><span style="width:' + stockRisk.percent + '%"></span></span>' +
         '<strong>' + stockRisk.percent + '%</strong><small>' + stockRisk.label + '</small></div></td>' +
-        '<td data-label="N.º de contenedor">' + app.esc(product.container || "—") + '</td><td data-label="' + unitLabel + '">' + app.esc(unit) +
+        '<td data-label="Código interno">' + app.esc(product.container || "—") + '</td><td data-label="' + unitLabel + '">' + app.esc(unit) +
         '</td><td data-label="Cantidad"><div class="inventory-quantity">' + product.stock +
         '</div></td><td data-label="Costo y precio"><div class="inventory-finances"><div><span>Costo</span>' +
         app.moneyPair(product.cost) + '</div><div><span>Venta</span>' + app.moneyPair(product.price) +
@@ -150,23 +152,23 @@
         category.stock + ' unidades"><span class="inventory-category-bar" style="height:' + barHeight +
         '%"></span><span class="inventory-category-label">' + app.esc(category.name) + '</span></div>';
     }).join("") : '<span class="inventory-category-empty">No hay datos por categoría</span>';
-    return '<div class="page-heading inventory-heading"><div><h1>Lista de inventario de almacén</h1><p class="subtitle">Consulta el estado y las cantidades disponibles de tus productos.</p></div><div class="inventory-tools"><button class="button" data-action="inventory-selection">☷ Lista de selección de inventario</button><button class="button" data-action="container-search">⌕ Búsqueda de contenedores</button><button class="button primary" data-action="add-product">＋ Nuevo producto</button></div></div>' +
+    return '<div class="page-heading inventory-heading"><div><h1>Carta e inventario</h1><p class="subtitle">Administra tus platos y bebidas, sus precios y existencias.</p></div><div class="inventory-tools"><button class="button" data-action="inventory-selection">☷ Lista de reposición</button><button class="button" data-action="container-search">⌕ Buscar por código</button><button class="button primary" data-action="add-product">＋ Nuevo plato o bebida</button></div></div>' +
       '<section class="inventory-metrics" aria-label="Resumen del inventario">' +
-      '<div class="inventory-metric-card"><span class="inventory-metric-icon">▤</span><div><span>Productos</span><strong>' +
-      sectionProducts.length + '</strong><small>En el inventario</small></div></div>' +
+      '<div class="inventory-metric-card"><span class="inventory-metric-icon">▤</span><div><span>Platos y bebidas</span><strong>' +
+      sectionProducts.length + '</strong><small>En la carta</small></div></div>' +
       '<div class="inventory-metric-card inventory-metric-value"><span class="inventory-metric-icon">Bs</span><div><span>Valor del inventario</span><strong>' +
       app.moneyPair(inventoryValue) + '</strong><small>Al costo de compra</small></div></div>' +
       '<div class="inventory-metric-card inventory-metric-low"><span class="inventory-metric-icon">!</span><div><span>Stock bajo</span><strong>' +
       lowStock + '</strong><small>En o por debajo del mínimo</small></div></div>' +
-      '<div class="inventory-metric-card inventory-metric-chart"><div class="inventory-category-chart-wrap"><span class="inventory-category-chart-title">Stock por categoría</span>' +
+      '<div class="inventory-metric-card inventory-metric-chart"><div class="inventory-category-chart-wrap"><span class="inventory-category-chart-title">Existencias por categoría</span>' +
       '<div class="inventory-category-chart" role="img" aria-label="Existencias por categoría: ' +
       (chartCategories.length ? chartCategories.map(function (category) {
         return app.esc(category.name) + ', ' + category.stock + ' unidades';
       }).join("; ") : "sin datos") + '">' + categoryChart + '</div></div></div></section>' +
       '<div class="page-grid"><section class="panel inventory-board"><div class="panel-heading"><div><div class="panel-title">' +
-      'Productos para vender</div><div class="panel-subtitle">' +
-      products.length + ' de ' + sectionProducts.length + ' productos</div></div><div class="toolbar inventory-toolbar"><input class="search" id="inventory-search" placeholder="⌕  Buscar producto..." value="' +
-      app.esc(app.searchTerm) + '" aria-label="Buscar por producto">' +
+      'Platos y bebidas</div><div class="panel-subtitle">' +
+      products.length + ' de ' + sectionProducts.length + ' platos y bebidas</div></div><div class="toolbar inventory-toolbar"><input class="search" id="inventory-search" placeholder="⌕  Buscar plato o bebida..." value="' +
+      app.esc(app.searchTerm) + '" aria-label="Buscar plato o bebida">' +
       '<select class="select inventory-category-filter" id="inventory-category" aria-label="Filtrar por categoría"><option value="all">Todas las categorías</option>' +
       categoryOptions + '</select><button class="button small" data-action="export-excel">Exportar a Excel</button></div></div>' +
       '<div class="inventory-filter-tabs" role="group" aria-label="Filtrar por estado">' +
@@ -176,7 +178,7 @@
       '" aria-pressed="' + (statusFilter === "low" ? "true" : "false") + '">Stock bajo <span>' + lowStock + '</span></button>' +
       '<button type="button" data-inventory-status="out" class="' + (statusFilter === "out" ? "active" : "") +
       '" aria-pressed="' + (statusFilter === "out" ? "true" : "false") + '">Agotados <span>' + outOfStock + '</span></button></div>' +
-      '<div class="table-wrap inventory-table-wrap"><table class="inventory-table"><colgroup><col class="inventory-col-number"><col class="inventory-col-description"><col class="inventory-col-supplier"><col class="inventory-col-risk"><col class="inventory-col-container"><col class="inventory-col-unit"><col class="inventory-col-quantity"><col class="inventory-col-finance"><col class="inventory-col-actions"></colgroup><thead><tr><th>N.º</th><th>Descripción</th><th>Proveedor</th><th>Stock vs. mínimo</th><th>N.º de contenedor</th><th>Unidad</th><th>Cantidad</th><th>Costo / precio</th><th>Acciones</th></tr></thead><tbody>' +
+      '<div class="table-wrap inventory-table-wrap"><table class="inventory-table"><colgroup><col class="inventory-col-number"><col class="inventory-col-description"><col class="inventory-col-supplier"><col class="inventory-col-risk"><col class="inventory-col-container"><col class="inventory-col-unit"><col class="inventory-col-quantity"><col class="inventory-col-finance"><col class="inventory-col-actions"></colgroup><thead><tr><th>N.º</th><th>Plato o bebida</th><th>Proveedor</th><th>Disponibilidad vs. mínimo</th><th>Código interno</th><th>Unidad</th><th>Existencia</th><th>Costo / precio</th><th>Acciones</th></tr></thead><tbody>' +
       rows + '</tbody></table></div></section></div>';
   };
 
@@ -204,7 +206,7 @@
         '" data-delta="-1" aria-label="Quitar una unidad">−</button><span>' + item.quantity +
         '</span><button data-action="qty" data-id="' + app.esc(product.id) +
         '" data-delta="1" aria-label="Agregar una unidad">+</button></div></div>';
-    }).join("") : '<div class="empty">Escanea un código o selecciona un producto para iniciar.</div>';
+    }).join("") : '<div class="empty">Selecciona un plato o bebida para agregarlo a la cuenta.</div>';
 
     var quantity = app.cart.reduce(function (sum, item) { return sum + item.quantity; }, 0);
     var total = app.cart.reduce(function (sum, item) {
@@ -215,13 +217,13 @@
     var cashReceived = app.cashReceived !== "" ? app.cashReceived : (total ? Number(total).toFixed(2) : "");
     var cashReceivedUsd = cashReceived !== "" ? app.formatUsdInput(Number(cashReceived)) : "";
 
-    return app.pageHeading("Punto de venta", "Escanea el código de barras o busca el producto para agregarlo.", "") +
-      '<div class="pos-layout"><section class="panel"><div class="panel-heading"><div><div class="panel-title">Productos</div><div class="panel-subtitle">Selecciona un producto para agregarlo a la venta</div></div></div>' +
-      '<input class="search pos-search" id="pos-search" placeholder="⌕  Buscar o escanear código de barras..." value="' +
-      app.esc(app.searchTerm) + '" aria-label="Buscar o escanear producto"><div class="pos-products">' +
+    return app.pageHeading("Punto de venta", "Busca los platos y bebidas para agregarlos a la cuenta.", "") +
+      '<div class="pos-layout"><section class="panel"><div class="panel-heading"><div><div class="panel-title">Carta</div><div class="panel-subtitle">Selecciona un plato o bebida para agregarlo a la cuenta</div></div></div>' +
+      '<input class="search pos-search" id="pos-search" placeholder="⌕  Buscar plato o bebida..." value="' +
+      app.esc(app.searchTerm) + '" aria-label="Buscar plato o bebida"><div class="pos-products">' +
       (cards || (query
-        ? '<div class="empty">No encontramos productos con ese nombre o código. Revisa la búsqueda.</div>'
-        : '<div class="empty">Todavía no hay productos para vender. <a class="text-link" href="inventario.html" data-page="inventory">Abrir inventario →</a></div>')) +
+        ? '<div class="empty">No encontramos platos o bebidas con ese nombre. Revisa la búsqueda.</div>'
+        : '<div class="empty">Todavía no hay platos o bebidas en la carta. <a class="text-link" href="inventario.html" data-page="inventory">Abrir carta e inventario →</a></div>')) +
       '</div></section><section class="panel cart-panel"><div class="panel-heading"><div><div class="panel-title">Venta actual</div><div class="panel-subtitle">' +
       quantity + ' artículos</div></div><button class="text-link" data-action="clear-cart">Vaciar</button></div><div class="cart-items">' +
       cartRows + '</div><div class="cart-summary"><div class="summary-line"><span>Subtotal</span><span>' +
@@ -287,7 +289,7 @@
     var products = Object.keys(units).sort(function (a, b) { return units[b].quantity - units[a].quantity; });
     var rows = products.length ? products.slice(0, 8).map(function (name) {
       return '<tr><td>' + app.esc(name) + '</td><td>' + units[name].quantity +
-        ' uds.</td><td class="price">' + app.moneyPair(units[name].revenue) + '</td></tr>';
+        ' unidades</td><td class="price">' + app.moneyPair(units[name].revenue) + '</td></tr>';
     }).join("") : '<tr><td colspan="3" class="empty">Aún no hay ventas en este periodo.</td></tr>';
     var transactionRows = reportTransactions.slice().sort(function (a, b) {
       return new Date(b.createdAt) - new Date(a.createdAt);
@@ -304,18 +306,18 @@
     }).join("");
 
     var dateInputValue = app.reportDate || "";
-    return app.pageHeading("Reportes", "Consulta ventas, costos y ganancias de tu negocio.", "") +
+    return app.pageHeading("Reportes", "Consulta ventas, costos y ganancias de tu restaurante.", "") +
       '<div class="report-filter-row"><div class="period-tabs report-period-tabs"><button data-period="Hoy" class="' +
       (app.reportPeriod === "Hoy" ? "active" : "") + '">Hoy</button><button data-period="Semana" class="' +
       (app.reportPeriod === "Semana" ? "active" : "") + '">7 días</button><button data-period="Mes" class="' +
       (app.reportPeriod === "Mes" ? "active" : "") + '">Este mes</button></div>' +
       '<label class="report-date-filter"><span>Fecha</span><input id="report-date" type="date" required value="' + app.esc(dateInputValue) + '" aria-label="Seleccionar fecha"></label></div><section class="report-cards">' +
       app.statCard("Ingresos", app.moneyPair(revenue), sales.length + " ventas completadas", "↗", "blue", false) +
-      app.statCard("Costo de mercancía", app.moneyPair(revenue - profit), "Costo histórico de los productos vendidos", "◈", "gold", false) +
-      app.statCard("Ganancia bruta", app.moneyPair(profit), "Ingresos menos costo de mercancía", "✦", "", true) +
+      app.statCard("Costo registrado", app.moneyPair(revenue - profit), "Costo unitario registrado de los productos vendidos", "◈", "gold", false) +
+      app.statCard("Ganancia bruta", app.moneyPair(profit), "Ingresos menos costos registrados", "✦", "", true) +
       '</section><section class="lower-grid reports-detail"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Detalle de ventas</div><div class="panel-subtitle">Transacciones del periodo seleccionado; puedes anular o devolver artículos</div></div></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Fecha</th><th>Pago</th><th>Artículos</th><th>Venta</th><th>Ganancia</th><th>Acciones</th></tr></thead><tbody>' +
       (transactionRows || '<tr><td colspan="7" class="empty">No hay ventas en este periodo.</td></tr>') +
-      '</tbody></table></div></div><div class="panel"><div class="panel-heading"><div><div class="panel-title">Productos más vendidos</div><div class="panel-subtitle">Ordenados por unidades vendidas</div></div></div><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Unidades</th><th>Ingresos</th></tr></thead><tbody>' +
-      rows + '</tbody></table></div><div class="panel-footer"><span class="muted helper-note">Los productos sin ventas en el periodo no aparecen en este ranking.</span></div></div></section>';
+      '</tbody></table></div></div><div class="panel"><div class="panel-heading"><div><div class="panel-title">Platos y bebidas más vendidos</div><div class="panel-subtitle">Ordenados por unidades vendidas</div></div></div><div class="table-wrap"><table><thead><tr><th>Plato o bebida</th><th>Unidades</th><th>Ingresos</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div><div class="panel-footer"><span class="muted helper-note">Los platos y bebidas sin ventas en el periodo no aparecen en este ranking.</span></div></div></section>';
   };
 })(window.MercadoApp = window.MercadoApp || {});

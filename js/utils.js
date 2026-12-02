@@ -206,7 +206,7 @@
   };
 
   app.inventoryTypeLabel = function (product) {
-    return "Producto para vender";
+    return app.inventoryType(product) === "ingredient" ? "Insumo" : "Plato o bebida";
   };
 
   app.dateLabel = function (date) {

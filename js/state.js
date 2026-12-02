@@ -4,14 +4,14 @@
   var STORE_KEY = "mercado-admin-v1";
   var seed = {
     products: [
-      { id: "p1", barcode: "7501000110012", name: "Leche entera 1 L", category: "Lácteos", emoji: "🥛", cost: 17020, price: 23000, stock: 6, min: 8, inventoryType: "sale" },
-      { id: "p2", barcode: "7501000110029", name: "Pan de caja", category: "Panadería", emoji: "🍞", cost: 25760, price: 35880, stock: 14, min: 5, inventoryType: "sale" },
-      { id: "p3", barcode: "7501000110036", name: "Café molido 250 g", category: "Abarrotes", emoji: "☕", cost: 49680, price: 68080, stock: 22, min: 6, inventoryType: "sale" },
-      { id: "p4", barcode: "7501000110043", name: "Agua natural 1.5 L", category: "Bebidas", emoji: "💧", cost: 8280, price: 13800, stock: 4, min: 10, inventoryType: "sale" },
-      { id: "p5", barcode: "7501000110050", name: "Arroz 1 kg", category: "Abarrotes", emoji: "🍚", cost: 20240, price: 28520, stock: 32, min: 8, inventoryType: "sale" },
-      { id: "p6", barcode: "7501000110067", name: "Detergente 1 kg", category: "Limpieza", emoji: "🧼", cost: 35880, price: 50600, stock: 12, min: 4, inventoryType: "sale" },
-      { id: "p7", barcode: "7501000110074", name: "Yogur natural", category: "Lácteos", emoji: "🥣", cost: 11040, price: 16560, stock: 3, min: 6, inventoryType: "sale" },
-      { id: "p8", barcode: "7501000110081", name: "Manzana roja (kg)", category: "Frutas", emoji: "🍎", cost: 25760, price: 38640, stock: 18, min: 5, inventoryType: "sale" }
+      { id: "p1", barcode: "MENU-001", name: "Arepa reina pepiada", category: "Desayunos", emoji: "🥙", cost: 17020, price: 23000, stock: 16, min: 8, inventoryType: "sale", unit: "Porción" },
+      { id: "p2", barcode: "MENU-002", name: "Pabellón criollo", category: "Platos principales", emoji: "🍛", cost: 25760, price: 35880, stock: 14, min: 5, inventoryType: "sale", unit: "Porción" },
+      { id: "p3", barcode: "MENU-003", name: "Cachapa con queso", category: "Desayunos", emoji: "🫓", cost: 19680, price: 28080, stock: 12, min: 6, inventoryType: "sale", unit: "Porción" },
+      { id: "p4", barcode: "MENU-004", name: "Jugo de parchita", category: "Bebidas", emoji: "🥤", cost: 8280, price: 13800, stock: 20, min: 10, inventoryType: "sale", unit: "Vaso" },
+      { id: "p5", barcode: "MENU-005", name: "Empanada de queso", category: "Entradas", emoji: "🥟", cost: 8240, price: 12520, stock: 32, min: 8, inventoryType: "sale", unit: "Unidad" },
+      { id: "p6", barcode: "MENU-006", name: "Ensalada de la casa", category: "Entradas", emoji: "🥗", cost: 15880, price: 25600, stock: 10, min: 4, inventoryType: "sale", unit: "Porción" },
+      { id: "p7", barcode: "MENU-007", name: "Papelón con limón", category: "Bebidas", emoji: "🍋", cost: 11040, price: 16560, stock: 18, min: 6, inventoryType: "sale", unit: "Vaso" },
+      { id: "p8", barcode: "MENU-008", name: "Quesillo", category: "Postres", emoji: "🍮", cost: 10760, price: 18640, stock: 9, min: 5, inventoryType: "sale", unit: "Porción" }
     ],
     movements: [],
     sales: [],

@@ -9,7 +9,7 @@
   var pageNames = {
     dashboard: "Resumen",
     pos: "Punto de venta",
-    inventory: "Inventario",
+    inventory: "Carta e inventario",
     reports: "Reportes"
   };
 
@@ -71,12 +71,12 @@
   window.addEventListener("resize", syncSidebarForViewport);
 
   app.render = function () {
-    var breadcrumb = '<a href="index.html" class="breadcrumb-link" data-page="dashboard">Tienda</a>';
+    var breadcrumb = '<a href="index.html" class="breadcrumb-link" data-page="dashboard">Restaurante</a>';
     if (app.page === "inventory") {
       breadcrumb += '<span class="breadcrumb-separator" aria-hidden="true">›</span>' +
-        '<a href="inventario.html" class="breadcrumb-link" data-page="inventory">Inventario</a>' +
+        '<a href="inventario.html" class="breadcrumb-link" data-page="inventory">Carta e inventario</a>' +
         '<span class="breadcrumb-separator" aria-hidden="true">›</span>' +
-        '<span class="breadcrumb-current" aria-current="page">Productos para vender</span>';
+        '<span class="breadcrumb-current" aria-current="page">Carta y existencias</span>';
     } else {
       breadcrumb += '<span class="breadcrumb-separator" aria-hidden="true">›</span>' +
         '<span class="breadcrumb-current" aria-current="page">' + pageNames[app.page] + '</span>';

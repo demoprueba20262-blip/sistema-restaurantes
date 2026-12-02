@@ -51,25 +51,25 @@
     getAccountInfo: function () {
       if (!supabase) return Promise.resolve({
         name: "Administrador",
-        email: "admin@mercado.local",
-        businessName: "Mi Mercado"
+        email: "admin@restaurante.local",
+        businessName: "Mi Restaurante"
       });
       return supabase.auth.getUser().then(function (result) {
         var user = result.data && result.data.user;
         if (!user) return {
           name: "Administrador",
-          email: "admin@mercado.local",
-          businessName: "Mi Mercado"
+          email: "admin@restaurante.local",
+          businessName: "Mi Restaurante"
         };
         var name = user.user_metadata && user.user_metadata.full_name
           ? user.user_metadata.full_name
           : "Administrador";
         var businessName = user.user_metadata && user.user_metadata.business_name
           ? user.user_metadata.business_name
-          : "Mi Mercado";
+          : "Mi Restaurante";
         return { name: name, email: user.email || "Usuario autorizado", businessName: businessName };
       }).catch(function () {
-        return { name: "Administrador", email: "admin@mercado.local", businessName: "Mi Mercado" };
+        return { name: "Administrador", email: "admin@restaurante.local", businessName: "Mi Restaurante" };
       });
     },
     getSupabaseClient: function () {
