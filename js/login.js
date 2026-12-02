@@ -29,6 +29,10 @@
   var recoveryMessage = document.getElementById("recovery-message");
   var resetMessage = document.getElementById("reset-message");
 
+  window.MercadoAuth.ready.catch(function (error) {
+    errorMessage.textContent = window.MercadoAuth.getConfigurationError() || error.message;
+  });
+
   function showForm(formToShow) {
     loginForm.hidden = formToShow !== loginForm;
     recoveryForm.hidden = formToShow !== recoveryForm;
@@ -61,7 +65,8 @@
       errorMessage.textContent = "Usuario o contraseña incorrectos.";
     }).catch(function (error) {
       console.error("No se pudo iniciar la sesión:", error);
-      errorMessage.textContent = "No se pudo verificar el acceso. Revisa tus datos e inténtalo de nuevo.";
+      errorMessage.textContent = window.MercadoAuth.getConfigurationError() ||
+        "No se pudo verificar el acceso. Revisa tus datos e inténtalo de nuevo.";
     }).finally(function () {
       submitButton.disabled = false;
     });

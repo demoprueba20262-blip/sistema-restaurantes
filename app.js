@@ -306,6 +306,8 @@
     document.getElementById("store-title").textContent = account.businessName;
     document.getElementById("store-avatar").textContent =
       account.businessName.trim().charAt(0).toLocaleUpperCase() || "M";
+  }).catch(function (error) {
+    console.error("No se pudo cargar la información de la cuenta:", error);
   });
   document.getElementById("switch-account").addEventListener("click", function () {
     window.MercadoAuth.logout();
@@ -355,6 +357,12 @@
   });
 
   app.loadTheme();
-  app.startDataLoad();
+  window.MercadoAuth.ready.then(function () {
+    app.startDataLoad();
+  }).catch(function (error) {
+    app.dataReady = true;
+    app.dataError = error.message || "Revisa las variables de Supabase configuradas en Vercel.";
+    app.render();
+  });
   app.initializeExchangeRate();
 })(window.MercadoApp);
